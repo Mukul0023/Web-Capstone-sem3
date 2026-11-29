@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue - Patient Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">MediQueue <span class="live-pill"><span class="pulse-dot"></span> LIVE QUEUE</span></div>
+        <div class="nav-links">
+            <span id="userBadge"></span>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="call-banner" id="callBanner">
+            <span id="callBannerText"></span>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);" onclick="this.parentElement.style.display='none'">Dismiss</button>
+        </div>
+
+        <div class="card-header">
+            <h3>Live Clinic Token Board</h3>
+            <span style="font-size:0.85rem; color:#64748b;">Auto-updates in real time via WebSockets</span>
+        </div>
+        <div class="live-grid" id="liveBoard"></div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Book Instant Token</h3>
+                <form id="bookForm">
+                    <div class="form-group">
+                        <label>Choose Specialist / Doctor</label>
+                        <select id="doctorSelect" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Visit Date</label>
+                        <input type="date" id="apptDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Symptoms / Reason for Visit</label>
+                        <textarea id="symptoms" rows="3" placeholder="e.g. Fever since 2 days, throat infection..."></textarea>
+                    </div>
+                    <button type="submit" class="btn">Confirm Slot & Get Token</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>My Tokens & Prescriptions</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Doctor & Room</th>
+                            <th>Queue Status / Wait</th>
+                            <th>Prescription</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="myHistory"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div id="toastBox"></div>
+    <script src="js/patient.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>

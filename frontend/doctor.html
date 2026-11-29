@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue - Doctor Console</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">MediQueue — Doctor Console <span class="live-pill"><span class="pulse-dot"></span> LIVE</span></div>
+        <div class="nav-links">
+            <button id="availBtn" onclick="toggleMyAvailability()" style="background:#0284c7;">Status: On Duty</button>
+            <span id="userBadge"></span>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h3>Today's Consultation Queue</h3>
+                <input type="text" id="patientSearch" placeholder="Filter by patient name or token..." style="max-width:260px; padding:7px 12px; border:1px solid #cbd5e1; border-radius:6px;">
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Patient Details</th>
+                        <th>Symptoms</th>
+                        <th>Status</th>
+                        <th>Digital Prescription (Rx)</th>
+                        <th>Consultation Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="doctorQueue"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="toastBox"></div>
+    <script src="js/doctor.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html> 

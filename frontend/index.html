@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediQueue - Clinic Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <h1 id="formTitle">Clinic Portal Login</h1>
+            <p id="formSubtitle">Real-Time Appointment & Live Token Tracking</p>
+
+            <form id="authForm">
+                <div class="form-group" id="nameGroup" style="display:none;">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="Mukul Kumar">
+                </div>
+                <div class="form-group" id="phoneGroup" style="display:none;">
+                    <label>Phone Number</label>
+                    <input type="text" id="phone" placeholder="9876543210">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" required placeholder="patient@clinic.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="••••••••">
+                </div>
+                <div class="form-group" id="roleGroup" style="display:none;">
+                    <label>Register As</label>
+                    <select id="role">
+                        <option value="patient">Patient</option>
+                        <option value="admin">Admin (Clinic Reception)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" id="submitBtn">Login</button>
+            </form>
+            <div class="toggle-link" id="toggleMode">New Patient or Admin? Register here</div>
+        </div>
+    </div>
+    <script src="js/auth.js"></script>
+</body>
+</html>
