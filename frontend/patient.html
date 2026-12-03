@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediQueue - Patient Portal</title>
+    <title>PulseDesk OPD - Patient Portal</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="/socket.io/socket.io.js"></script>
 </head>
 <body>
     <nav class="navbar">
-        <div class="brand">MediQueue <span class="live-pill"><span class="pulse-dot"></span> LIVE QUEUE</span></div>
+        <div class="brand">PulseDesk OPD <span class="live-pill"><span class="pulse-dot"></span> LIVE QUEUE</span></div>
         <div class="nav-links">
             <span id="userBadge"></span>
             <button onclick="logout()">Logout</button>
@@ -17,14 +17,24 @@
     </nav>
 
     <div class="container">
-        <div class="call-banner" id="callBanner">
+        <!-- Priority / Voice Call Banner -->
+        <div class="call-banner" id="callBanner" style="display:none;">
             <span id="callBannerText"></span>
-            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);" onclick="this.parentElement.style.display='none'">Dismiss</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.18);" onclick="this.parentElement.style.display='none'">Dismiss</button>
+        </div>
+
+        <!-- New Feature: Live ETA & Queue Progress Tracker -->
+        <div class="card" id="etaTrackerCard" style="display:none; margin-bottom:1.5rem;">
+            <div class="card-header">
+                <h3>Your Live Queue Progress</h3>
+                <span class="live-pill"><span class="pulse-dot"></span> Auto-Tracking</span>
+            </div>
+            <div id="eta-container"></div>
         </div>
 
         <div class="card-header">
             <h3>Live Clinic Token Board</h3>
-            <span style="font-size:0.85rem; color:#64748b;">Auto-updates in real time via WebSockets</span>
+            <span style="font-size:0.85rem; color:var(--text-muted);">Auto-updates in real time via WebSockets</span>
         </div>
         <div class="live-grid" id="liveBoard"></div>
 
@@ -52,18 +62,20 @@
                 <div class="card-header">
                     <h3>My Tokens & Prescriptions</h3>
                 </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Token</th>
-                            <th>Doctor & Room</th>
-                            <th>Queue Status / Wait</th>
-                            <th>Prescription</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="myHistory"></tbody>
-                </table>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Token</th>
+                                <th>Doctor & Room</th>
+                                <th>Queue Status / Wait</th>
+                                <th>Prescription</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="myHistory"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -71,4 +83,4 @@
     <script src="js/patient.js"></script>
     <script src="js/chat.js"></script>
 </body>
-</html>
+</html> 

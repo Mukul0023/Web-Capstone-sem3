@@ -28,6 +28,52 @@ function playDing() {
     } catch (e) {}
 }
 
+// New Feature: Zero-Dependency Voice Announcement via Web Speech API
+function speakAnnouncement(text) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-IN';
+        utterance.rate = 0.95;
+        window.speechSynthesis.speak(utterance);
+    } catch (e) {}
+}
+
+// New Feature: Live Queue Progress & ETA Card Updater
+function renderActiveQueueTracker() {
+    const trackerCard = document.getElementById('etaTrackerCard');
+    const etaContainer = document.getElementById('eta-container');
+    if (!trackerCard || !etaContainer) return;
+
+    const activeAppt = myActiveTokens.find(a => a.status === 'In-Progress' || a.status === 'Waiting');
+    if (!activeAppt) {
+        trackerCard.style.display = 'none';
+        return;
+    }
+
+    trackerCard.style.display = 'block';
+    const isServing = activeAppt.status === 'In-Progress';
+    const ahead = isServing ? 0 : Math.max(0, Number(activeAppt.patients_ahead || 0));
+    const estMins = isServing ? 0 : (ahead + 1) * 10;
+
+    // Progress percentage calculation
+    const totalSteps = Math.max(1, Number(activeAppt.token_number || 1));
+    const progressPercent = isServing
+        ? 100
+        : Math.min(92, Math.max(15, Math.round(((totalSteps - ahead) / totalSteps) * 100)));
+
+    etaContainer.innerHTML = `
+        <div class="eta-box">
+            <span>Your Token: <strong>#${activeAppt.token_number}</strong> (${activeAppt.doctor_name} • ${activeAppt.room_number})</span>
+            <span>${isServing ? '🟢 Your Turn Now! Proceed to Cabin' : `Patients Ahead: <strong>${ahead}</strong> • Est. Wait: <strong>~${estMins} mins</strong>`}</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="width: ${progressPercent}%"></div>
+        </div>
+    `;
+}
+
 const socket = io();
 socket.on('queueUpdate', (payload) => {
     loadLiveBoard();
@@ -38,7 +84,20 @@ socket.on('queueUpdate', (payload) => {
         document.getElementById('callBannerText').innerText =
             `NOW SERVING: Token #${payload.nowServingToken} (${payload.doctorName} • ${payload.roomNumber})`;
         banner.style.display = 'flex';
+
+        speakAnnouncement(`Token number ${payload.nowServingToken}, please proceed to ${payload.doctorName}, ${payload.roomNumber}.`);
     }
+});
+
+// Optional Priority / Emergency Call Listener
+socket.on('priorityCall', (payload) => {
+    playDing();
+    const banner = document.getElementById('callBanner');
+    const msg = `PRIORITY CALL: Token #${payload.tokenNumber} (${payload.patientName || 'Emergency'}) — Please proceed immediately!`;
+    document.getElementById('callBannerText').innerText = msg;
+    banner.style.display = 'flex';
+    speakAnnouncement(msg);
+    showToast(msg, 'warning');
 });
 
 async function loadLiveBoard() {
@@ -71,22 +130,25 @@ async function loadMyHistory() {
     const data = await res.json();
     myActiveTokens = data.data || [];
 
+    // Update top live ETA & Progress card
+    renderActiveQueueTracker();
+
     if (typeof joinAllAppointmentRooms === 'function') {
         joinAllAppointmentRooms(myActiveTokens.map(a => a.id));
     }
 
     document.getElementById('myHistory').innerHTML = myActiveTokens.map(a => {
-        let waitInfo = `<span class="badge badge-${a.status === 'In-Progress' ? 'progress' : a.status === 'Completed' ? 'completed' : 'waiting'}">${a.status}</span>`;
+        let waitInfo = `<span class="badge badge-${a.status === 'In-Progress' ? 'progress' : a.status === 'Completed' ? 'completed' : a.status === 'Cancelled' ? 'cancelled' : 'waiting'}">${a.status}</span>`;
         if (a.status === 'Waiting') {
             const estMins = (a.patients_ahead + 1) * 10;
-            waitInfo += `<div style="font-size:0.78rem; color:#64748b; margin-top:4px;">${a.patients_ahead} ahead • ~${estMins} min wait</div>`;
+            waitInfo += `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">${a.patients_ahead} ahead • ~${estMins} min wait</div>`;
         }
         return `
             <tr>
                 <td><strong>#${a.token_number}</strong></td>
-                <td>${a.doctor_name}<div style="font-size:0.78rem; color:#64748b;">${a.room_number} • ${new Date(a.appointment_date).toLocaleDateString('en-IN')}</div></td>
+                <td>${a.doctor_name}<div style="font-size:0.78rem; color:var(--text-muted);">${a.room_number} • ${new Date(a.appointment_date).toLocaleDateString('en-IN')}</div></td>
                 <td>${waitInfo}</td>
-                <td>${a.prescription_notes || '<span style="color:#94a3b8;">Awaiting visit</span>'}</td>
+                <td>${a.prescription_notes || '<span style="color:var(--text-muted);">Awaiting visit</span>'}</td>
                 <td style="display:flex; gap:6px;">
                     <button class="btn btn-sm btn-outline" onclick="downloadRx(${a.id}, ${a.token_number})">PDF Rx</button>
                     <button class="btn btn-sm" data-chat-btn="${a.id}" onclick="openChat(${a.id}, 'Chat — Token #${a.token_number}')">Chat</button>
@@ -133,4 +195,4 @@ function logout() { localStorage.clear(); window.location.href = 'index.html'; }
 
 loadLiveBoard();
 loadDoctors();
-loadMyHistory();
+loadMyHistory(); 
