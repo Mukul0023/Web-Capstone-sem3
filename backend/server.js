@@ -29,6 +29,11 @@ io.on('connection', (socket) => {
     socket.on('joinAppointmentRoom', (appointmentId) => {
         socket.join(`appt-${appointmentId}`);
     });
+
+    // Broadcast emergency / priority token call to live board & patients
+    socket.on('priorityCall', (payload) => {
+        io.emit('priorityCall', payload);
+    });
 });
 
 const PORT = process.env.PORT || 5000;
